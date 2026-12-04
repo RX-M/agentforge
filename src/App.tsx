@@ -23,6 +23,7 @@ import { McpServers } from './components/McpServers';
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
 import { DataTables } from './components/DataTables';
 import { SystemPromptEditor } from './components/SystemPromptEditor';
+import { TutorialPanel } from './components/TutorialPanel';
 import { benefitsLookupTool } from './services/tools';
 const agentTools = [benefitsLookupTool];
 
@@ -96,6 +97,8 @@ export default function App() {
   const [followHopId, setFollowHopId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [conceptsOpen, setConceptsOpen] = useState(true);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const tutorialButton = useRef<HTMLButtonElement>(null);
   const [maxTasks, setMaxTasks] = useState(8);
   const [maxToolRounds, setMaxToolRounds] = useState(5);
   const [maxRetries, setMaxRetries] = useState(1);
@@ -226,7 +229,7 @@ export default function App() {
       </header>
 
       <main style={{ width: '100%', padding: '2rem 1.5rem', boxSizing: 'border-box' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: conceptsOpen ? '1fr 1fr' : '2.75rem 1fr', gap: '1.5rem', alignItems: 'start' }}>
+        <div className={`workspace-columns${conceptsOpen ? '' : ' workspace-columns-collapsed'}`}>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: 0 }}>
             {conceptsOpen ? (
@@ -258,12 +261,14 @@ export default function App() {
             {conceptsOpen && <>
             <ConceptCard
               title="ARCHITECTURE"
+              defaultOpen={false}
               definition="The user sends a message and reads the answer. Memory sends the stored turns and keeps this one. Grounding is the document the harness inserts. The harness calls the model, an embedded tool in the page, and MCP in the page."
             >
               <ArchitectureDiagram />
             </ConceptCard>
             <ConceptCard
               title="DATA"
+              defaultOpen={false}
               definition="These are the records the tools read. The field names are the names in the tool result."
             >
               <DataTables />
@@ -484,6 +489,7 @@ export default function App() {
 
             <ConceptCard
               title="MEMORY"
+              defaultOpen={false}
               definition="Memory is a store the app keeps. The model does not remember the last call. Finished turns are written here as JSON and sent back on the next call."
               enabled={memoryOn}
               onToggle={setMemoryOn}
@@ -494,6 +500,7 @@ export default function App() {
 
             <ConceptCard
               title="GROUNDING"
+              defaultOpen={false}
               definition="Grounding is a document you give the model. {{grounding}} inserts this text while the switch is on. It starts as the 2026 benefits policy."
               enabled={groundingOn}
               onToggle={setGroundingOn}
@@ -509,6 +516,7 @@ export default function App() {
 
             <ConceptCard
               title="EMBEDDED TOOL"
+              defaultOpen={false}
               definition="An embedded tool is a function written in this app. The model never calls it. This JSON prompt is included in the message. The model asks, and the result is sent back as text."
               enabled={toolsOn}
               onToggle={setToolsOn}
@@ -527,6 +535,7 @@ export default function App() {
 
             <ConceptCard
               title="MCP"
+              defaultOpen={false}
               definition="MCP is how an agent reaches tools on a server. Salary and retirement run in this page. A public server uses Streamable HTTP. Stdio needs a process, which the browser cannot start."
               enabled={mcpOn}
               onToggle={setMcpOn}
@@ -565,7 +574,17 @@ export default function App() {
           </div>
 
           <div style={{ position: 'sticky', top: '0.75rem', maxHeight: 'calc(100vh - 6rem)', display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem', flexShrink: 0 }}>
+              <button
+                ref={tutorialButton}
+                type="button"
+                className="pkd-button pkd-button-secondary text-xs"
+                aria-expanded={tutorialOpen}
+                aria-controls="tutorial-panel"
+                onClick={() => setTutorialOpen((open) => !open)}
+              >
+                {tutorialOpen ? 'HIDE TUTORIAL' : 'TUTORIAL'}
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -641,6 +660,10 @@ export default function App() {
             RX-M
           </p>
         </div>
+        <TutorialPanel open={tutorialOpen} onClose={() => {
+          setTutorialOpen(false);
+          tutorialButton.current?.focus();
+        }} />
       </main>
     </div>
   );

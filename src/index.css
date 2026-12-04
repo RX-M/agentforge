@@ -45,6 +45,115 @@
     --user-input: 0 0% 45.1%;
   }
 
+  .workspace-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .workspace-columns-collapsed {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .tutorial-panel {
+    position: fixed;
+    z-index: var(--pkd-z-fixed);
+    top: 1rem;
+    right: 1rem;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--pkd-glow-medium);
+  }
+
+  .tutorial-panel[hidden] {
+    display: none;
+  }
+
+  .tutorial-header,
+  .tutorial-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .tutorial-header h2 {
+    margin: 0;
+  }
+
+  .tutorial-drag-handle {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: inherit;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .tutorial-drag-handle:active {
+    cursor: grabbing;
+  }
+
+  .tutorial-progress {
+    margin: 0.75rem 0 0;
+    color: var(--pkd-foreground-muted);
+    font-size: var(--pkd-text-xs);
+  }
+
+  .tutorial-content {
+    overflow: auto;
+    overflow-wrap: anywhere;
+    min-height: 0;
+    color: var(--pkd-foreground);
+    font-size: var(--pkd-text-sm);
+    line-height: 1.5;
+  }
+
+  .tutorial-content h3,
+  .tutorial-content h4,
+  .tutorial-content h5,
+  .tutorial-content h6 {
+    margin: 1rem 0 0.5rem;
+    color: var(--pkd-primary);
+    font-weight: 700;
+  }
+
+  .tutorial-content p,
+  .tutorial-content ul,
+  .tutorial-content ol,
+  .tutorial-content pre,
+  .tutorial-content table {
+    margin: 0.75rem 0;
+  }
+
+  .tutorial-content ul,
+  .tutorial-content ol {
+    padding-left: 1.5rem;
+  }
+
+  .tutorial-content ul { list-style: disc; }
+  .tutorial-content ol { list-style: decimal; }
+  .tutorial-content a { color: var(--pkd-primary); text-decoration: underline; }
+  .tutorial-content pre { overflow-x: auto; }
+  .tutorial-content code { font-family: monospace; }
+  .tutorial-content th,
+  .tutorial-content td { border: 1px solid var(--pkd-border-color); padding: 0.3rem; }
+
+  .tutorial-navigation {
+    flex-shrink: 0;
+    padding-top: 0.75rem;
+  }
+
+  .tutorial-navigation button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   .dark {
     --background: 0 0% 3.6%;
     --foreground: 0 0% 98%;

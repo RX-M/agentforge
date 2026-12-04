@@ -6,14 +6,15 @@ interface ConceptCardProps {
   definition: string;
   enabled?: boolean;
   onToggle?: (enabled: boolean) => void;
+  defaultOpen?: boolean;
   /** Keep the controls visible when the concept is off. */
   keepBody?: boolean;
   children?: ReactNode;
 }
 
 /** A concept: what it is, and the control that turns it on. The card folds on its own. */
-export function ConceptCard({ title, definition, enabled, onToggle, keepBody, children }: ConceptCardProps) {
-  const [open, setOpen] = useState(true);
+export function ConceptCard({ title, definition, enabled, onToggle, defaultOpen = true, keepBody, children }: ConceptCardProps) {
+  const [open, setOpen] = useState(defaultOpen);
   const showBody = open && children && (keepBody || !onToggle || enabled);
 
   return (

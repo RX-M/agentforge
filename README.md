@@ -82,6 +82,8 @@ Two columns.
 
 **Session**, on the right: the composer, the inspector, and the hop list. **NEW SESSION** clears the trace and memory, then queries the selected MCP servers again. **EXPORT SESSION** copies the whole trace as JSON.
 
+A **TUTORIAL** button opens a floating panel. Drag its heading, or focus it and use the arrow keys, to move it. Its content comes from [tutorial.md](tutorial.md): each top-level `#` heading starts a step, and lower-level headings remain in that step. Closing the panel keeps your place until the page is reloaded. The tutorial is included in the static build; edit the Markdown and rebuild to change it.
+
 A hop body is the whole payload. A model call is the JSON that was posted. A model reply is the choice object. An MCP hop is the JSON-RPC messages.
 
 ---
