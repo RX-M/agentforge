@@ -1,0 +1,42 @@
+# Office and OS junk
+temp/
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+*~
+~$*
+*#
+*.bak
+*.swp
+ehthumbs.db
+Thumbs.db
+desktop.ini
+.vscode
+
+# Secrets
+.env
+.env.*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local services
+.run/
+*.log
+
+# Generated office docs. Decks (*.pptx) are stored with Git LFS.
+*.docx
+*.pdf
+*.zip
