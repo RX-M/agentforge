@@ -149,10 +149,10 @@ with `npm run dev` and open the Local URL printed by Vite.
 1. [Install Ollama](https://ollama.com/download) on the computer running the
    browser. If Ollama is already running, quit the desktop app or stop the
    server before running the launcher.
-2. From the repository root on macOS or Linux, run the launcher and paste the
-   GitHub Pages URL from the address bar when prompted. The launcher sets
-   `OLLAMA_ORIGINS` to `https://rx-m.github.io` and starts Ollama on
-   `127.0.0.1:11434`. Keep that terminal open.
+2. From the repository root on macOS or Linux, run the launcher and paste
+   `https://rx-m.github.io/agentforge/` when prompted. The launcher extracts
+   the origin `https://rx-m.github.io` (without `/agentforge/`) for
+   `OLLAMA_ORIGINS` and starts Ollama on `127.0.0.1:11434`. Keep that terminal open.
 
    ```sh
    ./deploy/ollama-up.sh
