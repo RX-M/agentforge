@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import about from '../about.md?raw';
 import { Exchange } from './types/agent';
 import { HopInspector, HopList, buildHops, mcpHops, sessionExtract } from './components/MessageHistory';
 import { ToolDispatcher } from './components/ToolDispatcher';
@@ -239,24 +241,18 @@ export default function App() {
               </button>
             )}
             {conceptsOpen && <>
-            <ConceptCard
-              title="About"
-              definition="Ever wonder what an AI agent does between your question and its answer? Welcome to Agentforge, a hands-on playground where you can explore what goes into every reply."
-            >
-              <p className="pkd-text-mono text-sm" style={{ color: 'var(--pkd-foreground-muted)' }}>
-                Try a tool before connecting a model. Open <strong>Embedded Tool</strong>, enter
-                {' '}<strong>EMP002</strong>, and select <strong>Look Up Benefits</strong>.
-                Then open the tutorial to connect a model and follow your first reply in the session trace.
-              </p>
-              <a
-                href="https://github.com/RX-M/agentforge"
-                target="_blank"
-                rel="noreferrer"
-                className="pkd-text-mono mt-3 inline-block text-sm underline"
-                style={{ color: 'var(--pkd-primary)' }}
-              >
-                Agentforge on GitHub
-              </a>
+            <ConceptCard title="About">
+              <div className="pkd-text-mono space-y-3 text-sm" style={{ color: 'var(--pkd-foreground-muted)' }}>
+                <ReactMarkdown components={{
+                  a: ({ href, children }) => (
+                    <a href={href} target="_blank" rel="noreferrer" className="underline" style={{ color: 'var(--pkd-primary)' }}>
+                      {children}
+                    </a>
+                  ),
+                }}>
+                  {about}
+                </ReactMarkdown>
+              </div>
             </ConceptCard>
             <ConceptCard
               title="ARCHITECTURE"

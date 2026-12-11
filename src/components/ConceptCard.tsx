@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface ConceptCardProps {
   title: string;
-  definition: string;
+  definition?: string;
   enabled?: boolean;
   onToggle?: (enabled: boolean) => void;
   defaultOpen?: boolean;
@@ -81,7 +81,7 @@ export function ConceptCard({ title, definition, enabled, onToggle, defaultOpen 
           </label>
         )}
       </div>
-      {open && (
+      {open && definition && (
         <p
           className="pkd-text-mono"
           style={{
