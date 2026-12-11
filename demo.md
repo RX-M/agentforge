@@ -11,15 +11,21 @@ Run the app with `npm run dev` and open `http://localhost:3000/agentforge/`. The
 1. Ollama is running and `qwen3.5:9b` is pulled.
 2. On the model card: Ollama, `qwen3.5:9b`, reasoning effort **none**, temperature 1.
 3. Mode is **Agent Loop**. Memory is **on**. Grounding is **off**. The embedded tool is **off**.
-4. MCP is **on**. These three servers are checked:
+4. MCP is **on**. The page lists two servers already. Both are checked, and their HELPER boxes are blank:
    - **salary**, in the page, `/mcp/salary`
    - **retirement**, in the page, `/mcp/retirement`
-   - **retirement-buddy**, Streamable HTTP, `https://mcp.yourretirementbuddy.com/mcp`
-5. The helper on **retirement-buddy** is:
+5. Add Retirement Buddy. It is a public server, so the page does not list it until you add it. At the bottom of the MCP card, under **ADD SERVER**:
+   1. **NAME:** `retirement-buddy`
+   2. **URL:** `https://mcp.yourretirementbuddy.com/mcp`
+   3. **TOKEN:** leave it blank. The server does not need one.
+   4. Click **ADD**. **retirement-buddy** appears in the list with salary and retirement. Check that its box is ticked.
+   5. Paste this into the **HELPER** box under **retirement-buddy**:
 
 ```text
 Call compare_social_security_claiming_ages before run_retirement_check. Portfolio is vested_balance plus any other amount in the message. Annual spending comes from the message. Savings rate is the employee contribution as a fraction. Annual income is base pay plus bonus. Birth year is 2026 minus current age.
 ```
+
+   The page does not save settings. If you reload it, add the server and paste the helper again.
 
 6. Press **RESET** on the agent, planner, and worker prompts if `{{mcp-helper}}` is missing.
 7. Press **NEW SESSION**. The trace should open with six hops: initialize, then tools/list, for salary, retirement, and retirement-buddy. Point at one pair so the room sees the JSON-RPC, not a summary.
