@@ -241,6 +241,16 @@ export default function App() {
             )}
             {conceptsOpen && <>
             <ConceptCard
+              title="About"
+              definition="Ever wonder what an AI agent does between your question and its answer? Welcome to Agentforge, a hands-on playground where you can explore what goes into every reply."
+            >
+              <p className="pkd-text-mono text-sm" style={{ color: 'var(--pkd-foreground-muted)' }}>
+                Open the tutorial, meet the sample HR team, and try changing a prompt. Connect Ollama or OpenAI
+                to send a message, then follow the session trace to see how memory, grounding, and tools shape
+                the answer.
+              </p>
+            </ConceptCard>
+            <ConceptCard
               title="ARCHITECTURE"
               defaultOpen={false}
               definition="The user sends a message and reads the answer. Memory sends the stored turns and keeps this one. Grounding is the document the harness inserts. The harness calls the model, an embedded tool in the page, and MCP in the page."
