@@ -206,7 +206,7 @@ export default function App() {
                 LAST EXCHANGE TRACE
               </div>
               <div className="pkd-card flex-1 overflow-hidden">
-                <HopList exchanges={[]} selectedId={null} onSelect={() => {}} followId={null} />
+                <HopList exchanges={[]} selectedId={null} onSelect={() => {}} />
               </div>
               <div className="pkd-text-mono mt-3 text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
                 <span className="pkd-badge">TURNS: {messages.filter(m => m.role === 'user').length}</span>

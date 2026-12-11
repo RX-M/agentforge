@@ -96,7 +96,6 @@ export default function App() {
   const [sessionTick, setSessionTick] = useState(0);
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [selectedHopId, setSelectedHopId] = useState<string | null>(null);
-  const [followHopId, setFollowHopId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [conceptsOpen, setConceptsOpen] = useState(true);
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -141,7 +140,6 @@ export default function App() {
       const last = discovered[discovered.length - 1];
       if (last) {
         setSelectedHopId(last.id);
-        setFollowHopId(last.id);
       }
     });
     return () => {
@@ -193,7 +191,6 @@ export default function App() {
     const last = nextHops[nextHops.length - 1];
     setExchanges(next);
     setSelectedHopId(last?.id ?? null);
-    setFollowHopId(last?.id ?? null);
   }
 
   function exportSession() {
@@ -570,7 +567,7 @@ export default function App() {
             </>}
           </div>
 
-          <div style={{ position: 'sticky', top: '0.75rem', maxHeight: 'calc(100vh - 6rem)', display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: 0 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.5rem', flexShrink: 0 }}>
               <button
                 ref={tutorialButton}
@@ -587,7 +584,6 @@ export default function App() {
                 onClick={() => {
                   setExchanges([]);
                   setSelectedHopId(null);
-                  setFollowHopId(null);
                   setMcpQueries([]);
                   clearMemory();
                   setSessionTick((tick) => tick + 1);
@@ -634,13 +630,12 @@ export default function App() {
                   {copyState === 'copied' ? 'COPIED' : copyState === 'failed' ? 'COPY FAILED' : 'EXPORT SESSION'}
                 </button>
               </div>
-              <div data-hop-scroll style={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto' }}>
+              <div>
                 <HopList
                   exchanges={exchanges}
                   leading={sessionHops}
                   selectedId={selectedHopId}
                   onSelect={setSelectedHopId}
-                  followId={followHopId}
                 />
                 <div className="pkd-text-mono mt-3 text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
                   <span className="pkd-badge">TURNS: {exchanges.length}</span>

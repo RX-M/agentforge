@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { McpQuery } from "../services/mcp";
 import { Exchange, PromptMessage, Round } from "../types/agent";
 
@@ -277,29 +276,14 @@ export function HopList({
   leading = [],
   selectedId,
   onSelect,
-  followId,
 }: {
   exchanges: Exchange[];
   /** Hops drawn before the first turn. Session-start MCP queries use turn 0. */
   leading?: Hop[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  /** Scroll this hop into view when it changes, if the reader is still following the session. */
-  followId: string | null;
 }) {
   const hops = [...leading, ...buildHops(exchanges)];
-
-  useEffect(() => {
-    if (!followId) return;
-    const el = document.getElementById(followId);
-    if (!el) return;
-    const scroller = el.closest("[data-hop-scroll]");
-    if (scroller instanceof HTMLElement) {
-      const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-      if (distance > 360) return;
-    }
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [followId]);
 
   if (hops.length === 0) {
     return (
