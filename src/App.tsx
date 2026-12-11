@@ -5,11 +5,12 @@ import { Exchange } from './types/agent';
 import { HopInspector, HopList, buildHops, mcpHops, sessionExtract } from './components/MessageHistory';
 import { ToolDispatcher } from './components/ToolDispatcher';
 import { MessageComposer } from './components/MessageComposer';
+import { WorkshopHeader } from './components/WorkshopHeader';
 import { ConceptCard } from './components/ConceptCard';
 import { Copy, PanelLeftClose, PanelLeftOpen, RotateCcw } from 'lucide-react';
 import { RunControls, setTemperature, setModelChoice, setReasoningEffort, setMcpCatalog, setMcpHelper, ModelProvider, ReasoningEffort } from './services/orchestrator';
 import { McpEndpoint, McpQuery, discoverMcp, retireMcp } from './services/mcp';
-import { llmConfig } from './config';
+import { llmConfig, openaiBaseUrl } from './config';
 import { clearMemory } from './services/memory';
 import { MemoryStore } from './components/MemoryStore';
 import { ChatbotPromptEditor } from './components/ChatbotPromptEditor';
@@ -70,13 +71,14 @@ function PromptModePicker({ mode, onChange }: { mode: PromptMode; onChange: (mod
 }
 
 export default function App() {
+  const hosted = import.meta.env.MODE === 'github-pages';
   const [temperature, setTemperatureState] = useState(1.0);
   const [reasoningEffort, setReasoningEffortState] = useState<ReasoningEffort>('none');
   const [provider, setProvider] = useState<ModelProvider>('ollama');
   const [ollamaModel, setOllamaModel] = useState(llmConfig.model);
   const [ollamaBase, setOllamaBase] = useState(`${llmConfig.host}/v1`);
   const [openaiModel, setOpenaiModel] = useState('gpt-4o-mini');
-  const [openaiBase, setOpenaiBase] = useState('https://api.openai.com/v1');
+  const [openaiBase, setOpenaiBase] = useState(openaiBaseUrl);
   const [apiKey, setApiKey] = useState('');
   const [memoryOn, setMemoryOn] = useState(true);
   const [mode, setMode] = useState<PromptMode>('agentloop');
@@ -208,25 +210,7 @@ export default function App() {
 
   return (
     <div className="pkd-scan-lines min-h-screen" style={{ backgroundColor: 'var(--pkd-background)' }}>
-      <header style={{ backgroundColor: '#ffffff', borderBottom: '1px solid var(--pkd-border-color)' }}>
-        <div style={{ width: '100%', minHeight: '80px', padding: '14px 1.5rem', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem' }}>
-          <a href="https://rx-m.com/" style={{ display: 'block', flex: '0 0 auto', lineHeight: 0 }}>
-            <img
-              src={`${import.meta.env.BASE_URL}rx-m-cnaitc-lockup.webp`}
-              alt="RX-M, cloud native and AI training and consulting"
-              style={{ height: '52px', width: 'auto', display: 'block' }}
-            />
-          </a>
-          <div className="min-w-0" style={{ textAlign: 'right' }}>
-            <h1 className="pkd-heading pkd-heading-2 pkd-text-primary truncate">
-              AI AGENTS
-            </h1>
-            <p className="pkd-text-mono mt-1 text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
-              Concepts
-            </p>
-          </div>
-        </div>
-      </header>
+      <WorkshopHeader />
 
       <main style={{ width: '100%', padding: '2rem 1.5rem', boxSizing: 'border-box' }}>
         <div className={`workspace-columns${conceptsOpen ? '' : ' workspace-columns-collapsed'}`}>
@@ -379,6 +363,7 @@ export default function App() {
                     <input
                       type="text"
                       value={provider === 'ollama' ? ollamaBase : openaiBase}
+                      readOnly={hosted && provider === 'openai'}
                       onChange={(event) => {
                         if (provider === 'ollama') setOllamaBase(event.target.value);
                         else setOpenaiBase(event.target.value);
@@ -400,10 +385,22 @@ export default function App() {
                         aria-label="API key"
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder="optional"
+                        placeholder={hosted ? 'Workshop API key' : 'optional'}
                         style={{ flex: 1, minWidth: '16rem', padding: '0.2rem 0.4rem' }}
                       />
                     </label>
+                  )}
+                  {hosted && provider === 'openai' && (
+                    <p className="pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
+                      Use a dedicated, restricted workshop key with an enforced $5 spend limit.
+                      Your browser sends requests directly to OpenAI and keeps the key in memory until you reload.
+                    </p>
+                  )}
+                  {hosted && provider === 'ollama' && (
+                    <p className="pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
+                      Run Ollama on this computer and add {window.location.origin} to OLLAMA_ORIGINS.
+                      Allow local network access if your browser asks.
+                    </p>
                   )}
                 </div>
               </div>

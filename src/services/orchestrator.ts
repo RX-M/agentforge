@@ -15,7 +15,7 @@
 import { Tool, PromptMessage, Round, Exchange } from "../types/agent";
 import BENEFITS_DOC from "../data/Employee Benefits 2026.md?raw";
 import { addMemoryEntry, formatMemoryText, getMemory } from "./memory";
-import { llmConfig } from "../config";
+import { llmConfig, openaiBaseUrl } from "../config";
 import { formatToolPrompt, getEmbeddedToolDescription } from "./tools";
 import { liftSection, renderTemplate, TemplateContext } from "./templates";
 import { compilePromptBlocks, hasPromptStructure, joinPrompt, offeredTools, OfferedTool, optionalRole, promptFromRoles } from "./promptStructure";
@@ -181,13 +181,12 @@ export function setTemperature(value: number) {
 
 export type ModelProvider = "ollama" | "openai";
 
-const OPENAI_BASE = "https://api.openai.com/v1";
 
 let runtimeProvider: ModelProvider = "ollama";
 let runtimeOllamaModel = llmConfig.model;
 let runtimeOllamaBase = `${llmConfig.host}/v1`;
 let runtimeOpenaiModel = "gpt-4o-mini";
-let runtimeOpenaiBase = OPENAI_BASE;
+let runtimeOpenaiBase = openaiBaseUrl;
 let runtimeApiKey = "";
 let runtimeReasoningEffort: ReasoningEffort = "none";
 
@@ -329,14 +328,25 @@ async function callModel(history: any[], tools: OfferedTool[]) {
   if (wireTools.length > 0) body.tools = wireTools;
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const base = (cloud ? runtimeOpenaiBase : runtimeOllamaBase).trim();
+  const direct = import.meta.env.MODE === "github-pages";
+  const base = (cloud ? (direct ? openaiBaseUrl : runtimeOpenaiBase) : runtimeOllamaBase).trim();
   if (!base) throw new Error(cloud ? "Set the OpenAI base URL." : "Set the Ollama URL.");
-  const url = "/cloud/v1/chat/completions";
-  headers["X-Cloud-Base"] = base;
-  if (cloud) {
-    const key = runtimeApiKey.trim();
-    if (key) headers.Authorization = `Bearer ${key}`;
+  const key = cloud ? runtimeApiKey.trim() : "";
+  if (direct && cloud && !key) throw new Error("Enter your workshop OpenAI API key on the Model card.");
+  let url = "/cloud/v1/chat/completions";
+  if (direct) {
+    const endpoint = new URL(base.endsWith("/") ? base : `${base}/`);
+    if (!cloud && (
+      !["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname) ||
+      !["http:", "https:"].includes(endpoint.protocol) ||
+      endpoint.username || endpoint.password || endpoint.search || endpoint.hash
+    )) {
+      throw new Error("Use a local Ollama base URL such as http://127.0.0.1:11434/v1.");
+    }
+    url = new URL("chat/completions", endpoint).href;
   }
+  if (!direct) headers["X-Cloud-Base"] = base;
+  if (key) headers.Authorization = `Bearer ${key}`;
 
   console.log(`[Harness] Calling ${cloud ? "OpenAI-format" : "Ollama"} (${model}) with ${history.length} messages and ${tools.length} tools`);
 
@@ -346,16 +356,24 @@ async function callModel(history: any[], tools: OfferedTool[]) {
       method: "POST",
       headers,
       body: JSON.stringify(body),
+      ...(direct ? { credentials: "omit", redirect: "error" } as const : {}),
     });
   } catch (err) {
+    if (direct && cloud) {
+      throw new Error("The browser could not read the OpenAI response. Check your API key, project spend limit, and network connection.");
+    }
+    if (direct) {
+      throw new Error(`Cannot reach Ollama at ${base}. Check that Ollama is running, OLLAMA_ORIGINS includes ${window.location.origin}, and the browser allows local network access.`);
+    }
     const detail = err instanceof Error ? err.message : String(err);
     const where = cloud
-      ? `Cannot reach ${runtimeOpenaiBase.trim()}.`
-      : `Cannot reach Ollama at ${runtimeOllamaBase.trim()}. Start it with \`ollama serve\` and pull \`${model}\`.`;
+      ? `Cannot reach ${base}.`
+      : `Cannot reach Ollama at ${base}. Start it with \`ollama serve\` and pull \`${model}\`.`;
     throw new Error(`${where} ${detail}`);
   }
   if (!res.ok) {
-    const text = await res.text();
+    const response = await res.text();
+    const text = key ? response.replaceAll(key, "[redacted]") : response;
     throw new Error(`${cloud ? "OpenAI" : "Ollama"} ${res.status}: ${text}`);
   }
   const data = await res.json();

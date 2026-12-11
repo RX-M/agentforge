@@ -9,3 +9,5 @@ export const llmConfig = {
   host: "http://127.0.0.1:11434",
   baseUrl: "/ollama",
 } as const;
+
+export const openaiBaseUrl = "https://api.openai.com/v1";

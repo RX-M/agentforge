@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:pages": "vite build --mode github-pages",
+    "preview:pages": "vite preview --mode github-pages"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

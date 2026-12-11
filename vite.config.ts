@@ -96,26 +96,32 @@ function cloudProxy() {
   };
 }
 
-export default defineConfig({
-  base: '/agentforge/',
-  plugins: [react(), cloudProxy(), mcpServers()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '~': path.resolve(__dirname, './src'),
+export default defineConfig(({ mode }) => {
+  const hosted = mode === 'github-pages';
+  return {
+    base: '/agentforge/',
+    plugins: [
+      react(),
+      hosted ? [] : [cloudProxy(), mcpServers()],
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+        '~': path.resolve(__dirname, './src'),
+      },
     },
-  },
-  server: {
-    port: 3000,
-    strictPort: false,
-    host: '0.0.0.0',
-    allowedHosts: true,
-    proxy: ollamaProxy,
-  },
-  preview: {
-    proxy: ollamaProxy,
-  },
-  build: {
-    target: 'esnext',
-  },
-})
+    server: {
+      port: 3000,
+      strictPort: false,
+      host: '0.0.0.0',
+      allowedHosts: true,
+      proxy: hosted ? undefined : ollamaProxy,
+    },
+    preview: {
+      proxy: hosted ? undefined : ollamaProxy,
+    },
+    build: {
+      target: 'esnext',
+    },
+  };
+});

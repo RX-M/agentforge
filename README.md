@@ -2,85 +2,32 @@
 
 # Agentforge
 
-Ever used a chatbot and wondered what is happening behind the scenes?
+**[Open Agentforge online](https://rx-m.github.io/agentforge/)**
 
-**Agentforge is a hands-on playground for learning how AI agents work.**
+Agentforge is a hands-on playground for learning how AI agents work. Start in
+your browser with the **Tutorial**, then explore the architecture, sample HR
+data, prompt editors, and in-page salary and retirement tools. The online
+workshop requires only a browser, and your session stays in the page.
 
-The playground runs in your browser, and your session isn't saved. Watch the
-interactions between the agent and the large language model, from the prompts
-to the model's responses and tool calls. Change the prompts and agent settings,
-then see what happens. Connect to a model via an API (tested with the OpenAI
-API) or run a local model with Ollama. Model calls require the local dev server.
-
-**Check it out. Play around. Break things.**
-
-The starter agent is an HR chatbot and HR assistant, ready to answer benefits,
-salary, and retirement questions.
-
-Learning on your own? Explore at your own pace. Teaching a class or running a
-workshop? Use and adapt the [demo walkthrough](demo.md) to guide your group.
-
-**[Try the live sandbox](https://paddypawprints.github.io/agentforge/)** |
-**[Explore the walkthrough](demo.md)** |
-**[View the source](https://github.com/paddypawprints/agentforge)**
-
----
+Connect a model from the online workshop using [Ollama on your computer](#ollama-in-the-online-workshop)
+or [your own OpenAI API key](#openai-in-the-online-workshop). Use the
+[optional local setup](#run-locally) for development or public MCP
+connections, including the full [demo walkthrough](demo.md).
 
 ## What you can explore
 
 What happens when an assistant needs more than a single answer? Agentforge lets
 you experiment with the pieces that make an agent useful:
 
-- **Models:** Connect to an API or try a local model with Ollama.
+- **Models:** Connect to Ollama on your computer or OpenAI with your own API key.
 - **Memory:** Give the assistant context from earlier messages in your session.
 - **Grounding:** Give it a document to refer to, starting with an HR benefits policy.
-- **Tools:** Let it look up benefits, salary, or retirement information, or connect
-  to a public Model Context Protocol (MCP) server.
+- **Tools:** Explore the sample benefits, salary, and retirement tools. The
+  local workshop can also connect to public Model Context Protocol (MCP) servers.
 - **Prompts:** Change the instructions for the chatbot and each part of the agent.
 
-Try **Chatbot** mode for a conversation, then switch to **Agent Loop** to see
-how an agent can plan tasks, work through them, and summarize the results.
-The session trace shows the exchanges along the way.
-
----
-
-## Install and run
-
-For model calls and public MCP servers, run the app locally:
-
-```bash
-git clone https://github.com/paddypawprints/agentforge.git
-cd agentforge
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000/agentforge/`.
-
-### Choose a model
-
-**Local model:** [Install Ollama](https://ollama.com/download), leave it
-running, and pull the default model:
-
-```bash
-ollama pull qwen3.5:9b
-```
-
-On the model card, select Ollama and set reasoning effort to **none** for this
-model. Low, medium, and high enable thinking, which can make a call take a long
-time.
-
-**API model:** Select OpenAI on the model card and enter your model name, base
-URL, and API key if your provider requires one. The OpenAI API has been tested.
-You can also edit the model name and Ollama URL when using a local model. The
-API key is masked and is not copied into the trace.
-
-The [live sandbox](https://paddypawprints.github.io/agentforge/) is a static
-preview: you can explore the interface and in-page salary and retirement tools,
-but model calls and public MCP servers require the local dev server. See the
-[demo walkthrough](demo.md) for a guided session.
-
----
+Compare **Chatbot** and **Agent Loop** to see how each mode builds its prompts.
+With a model connected, the session trace shows the exchanges.
 
 ## Find your way around
 
@@ -191,11 +138,155 @@ Stdio is named and not used. The browser cannot start a process.
 
 ---
 
+## Connect a model online
+
+### Ollama in the online workshop
+
+**Use Chrome or Firefox. Safari is unsupported for connecting the online
+workshop to local Ollama.** To use Ollama in Safari, run the local workshop
+with `npm run dev` and open the Local URL printed by Vite.
+
+1. [Install Ollama](https://ollama.com/download) on the computer running the
+   browser. If Ollama is already running, quit the desktop app or stop the
+   server before running the launcher.
+2. From the repository root on macOS or Linux, run the launcher and paste the
+   GitHub Pages URL from the address bar when prompted. The launcher sets
+   `OLLAMA_ORIGINS` to `https://rx-m.github.io` and starts Ollama on
+   `127.0.0.1:11434`. Keep that terminal open.
+
+   ```sh
+   ./deploy/ollama-up.sh
+   ```
+
+   To configure the macOS desktop app directly, run
+   `launchctl setenv OLLAMA_ORIGINS https://rx-m.github.io`
+   and quit and reopen Ollama. On Windows, set the `OLLAMA_ORIGINS` user
+   environment variable and restart the app. For a Linux systemd installation,
+   set `OLLAMA_ORIGINS` in the Ollama service environment and restart the service.
+   Ollama can stay bound to loopback. [Ollama server configuration](https://docs.ollama.com/faq#how-do-i-configure-ollama-server)
+3. In a separate terminal, run `ollama pull qwen3.5:9b`. On the online workshop’s
+   **Model** card, choose **Ollama**, enter `qwen3.5:9b` and
+   `http://127.0.0.1:11434/v1`, and set reasoning to **none**.
+4. Select **Chatbot** and send a message. If the browser blocks access or
+   displays a permission prompt, follow the instructions below.
+
+#### Allow browser access to Ollama
+
+- **Chrome:** Click **Allow** if Chrome asks whether the workshop can connect
+  to apps on your device or network. To change a previous choice, click the
+  site controls icon to the left of the workshop URL, open **Site settings**,
+  and set **Local network access** (or **Loopback network access**, if listed
+  separately) to **Allow**. Reload the workshop and resend the message.
+  [Chrome site permissions](https://support.google.com/chrome/answer/114662)
+- **Firefox:** Choose **Allow** when Firefox asks whether the workshop can
+  connect to **Device apps and services**. To change a previous choice, go to
+  **Settings → Privacy & Security → Permissions → Device apps and services →
+  Settings**, find the workshop site, and select **Allow**. Then reload and
+  resend. Firefox enables these prompts by default for desktop users starting
+  with Firefox 153. [Firefox device and network permissions](https://support.mozilla.org/en-US/kb/control-personal-device-local-network-permissions-firefox)
+
+If a request still fails, open `http://127.0.0.1:11434/api/version` in a
+separate tab on the same computer. A JSON version response confirms that
+Ollama is running. Then check that `OLLAMA_ORIGINS` matches the HTTPS origin
+shown in the workshop's address bar.
+
+### OpenAI in the online workshop
+
+1. Create a dedicated OpenAI API project for the workshop. Create a restricted
+   project key with permission to call Chat Completions.
+2. Set a **$5 monthly hard spend limit** on the key if available. You can also
+   set the dedicated project's monthly spend limit to $5 and turn on **Enforce
+   a hard limit**. Spend alerts only send notifications, and enforcement can
+   lag, so usage may slightly exceed the configured amount.
+   [OpenAI project and key limits](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
+3. In the online workshop, open the **Model** card, select **OpenAI**, and
+   enter the workshop key. Use the default model or another Chat Completions
+   model allowed by your project. Select **Chatbot** mode and send a message.
+4. Clear the key field or reload when you are done, then revoke the workshop
+   key in your OpenAI project's API Keys settings.
+
+The online workshop holds the key in memory and sends it directly to
+`https://api.openai.com` in the authorization header. Usage is billed to your
+OpenAI project. Page JavaScript can access the key while it is in memory.
+OpenAI recommends keeping standard API keys server-side.
+[OpenAI API key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
+
+---
+
+## Run locally
+
+Use this optional setup for model inference, public MCP connections, and
+development.
+
+### Prerequisites
+
+- [Node.js and npm](https://nodejs.org/en/download). The version must satisfy
+  [Vite's Node.js requirement](https://vite.dev/guide/): Node.js 20.19 or later
+  in the 20.x line, or Node.js 22.12 or later. The Node.js installer includes npm.
+- Git to clone the repository, a web browser, and internet access to download
+  the repository and npm dependencies.
+- For local inference, install [Ollama](https://ollama.com/download) and allow
+  about 8 GB of free disk space for the
+  [Qwen 3.5 9B model download](https://ollama.com/library/qwen3.5:9b).
+  You also need enough available RAM or GPU memory to run the model.
+- For API inference, use a reachable OpenAI-compatible endpoint, a model name,
+  and an API key if your provider requires one. You can skip the Ollama setup.
+
+### Start the app
+
+Run these commands in a terminal:
+
+```bash
+node --version
+npm --version
+git --version
+git clone https://github.com/RX-M/agentforge.git
+cd agentforge
+npm ci
+npm run dev
+```
+
+Open the Local URL printed by Vite, usually `http://localhost:3000/agentforge/`.
+Vite can choose another port if 3000 is busy. Keep this terminal open.
+The dev server includes the model and public MCP proxies. All model settings
+are on the Model card, so you can start with the checked-out files as they are.
+
+### Choose a model
+
+**Local model:** Open the Ollama desktop app or run `ollama serve` in a separate
+terminal if the Ollama server is stopped. With the server running, use another
+terminal to pull and verify the default model:
+
+```bash
+ollama pull qwen3.5:9b
+ollama list
+```
+
+Confirm that `qwen3.5:9b` appears in the list. On the Model card, select
+**Ollama**, use model `qwen3.5:9b` and base URL
+`http://127.0.0.1:11434/v1`, and set reasoning effort to **none**.
+Low, medium, and high enable thinking, which can make a call take a long time.
+
+**API model:** Select OpenAI on the model card and enter your model name, base
+URL, and API key if your provider requires one. The OpenAI API has been tested.
+You can also edit the model name and Ollama URL when using a local model. The
+API key is masked and is not copied into the trace.
+
+Select **Chatbot** mode and send a message to verify that the model responds.
+See the [environment setup guide](docs/ENV_SETUP.md) if a setup check fails.
+
+---
+
 ## Deploy
 
-Fork the repo, set Pages to GitHub Actions, and push to `main`. The workflow publishes `dist`. The address is `https://<username>.github.io/agentforge/`.
 
-That copy can show the in-page salary and retirement tools. Model calls and public MCP servers need the dev server.
+### GitHub Pages
+
+The RX-M repository publishes to [rx-m.github.io/agentforge](https://rx-m.github.io/agentforge/).
+In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+The **Deploy to GitHub Pages** workflow runs `npm run build:pages` and publishes `dist` on pushes
+to `main`. To deploy the current branch tip again, run the workflow from the
+**Actions** tab and select `main`. [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ---
 

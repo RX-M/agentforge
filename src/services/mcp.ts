@@ -227,6 +227,9 @@ async function openTransport(server: McpEndpoint, sent: string[], received: stri
     await create().connect(serverTransport);
     return { transport: clientTransport, name: MCP_PAGE };
   }
+  if (import.meta.env.MODE === "github-pages") {
+    throw new Error("Start the local workshop with npm run dev to connect to a public MCP server.");
+  }
   const { url, headers } = endpointOf(server);
   const transport = new StreamableHTTPClientTransport(url, { requestInit: { headers } });
   traceTransport(transport, sent, received);
@@ -236,10 +239,12 @@ async function openTransport(server: McpEndpoint, sent: string[], received: stri
 async function queryOne(server: McpEndpoint, key: string, taken: Set<string>, mine: number): Promise<{ query: McpQuery; tools: Tool[]; client: Client | null; transport: string }> {
   const sent: string[] = [];
   const received: string[] = [];
-  const opened = await openTransport(server, sent, received);
+  let transportName = MCP_HTTP;
   const client = new Client({ name: "agentforge-harness", version: "1.0.0" });
   inflight.push(client);
   try {
+    const opened = await openTransport(server, sent, received);
+    transportName = opened.name;
     if (mine !== generation) throw new Error("MCP discovery was replaced.");
     await client.connect(opened.transport);
     if (mine !== generation) throw new Error("MCP discovery was replaced.");
@@ -277,11 +282,11 @@ async function queryOne(server: McpEndpoint, key: string, taken: Set<string>, mi
     inflight = inflight.filter((item) => item !== client);
     return {
       client: null,
-      transport: opened.name,
+      transport: transportName,
       query: {
         id: server.id,
         server: key,
-        transport: opened.name,
+        transport: transportName,
         request: sent.map(prettyBody).filter(Boolean).join("\n\n"),
         result: received.length
           ? { messages: received.map(parseBody), error: err instanceof Error ? err.message : String(err) }

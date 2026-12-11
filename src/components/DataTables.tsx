@@ -1,5 +1,5 @@
 import { employeeBenefitsData } from "../services/tools";
-import { RETIREMENT, SALARY } from "../services/hrServers";
+import { RETIREMENT, SALARY } from "../data/hrRecords";
 
 type Table = Record<string, Record<string, string | number>>;
 

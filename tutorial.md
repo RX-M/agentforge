@@ -2,15 +2,16 @@
 
 This tutorial shows how the harness sends messages to a model and how it can add memory, grounding, and tools.
 
+Start with the [online workshop](https://rx-m.github.io/agentforge/) to explore the concepts, sample HR data, and prompt editors. Use the local workshop started with `npm run dev` for exercises that connect to public MCP servers.
+
 The **Concepts** cards on the left control the system. The **Session** on the right shows what happened. Drag the tutorial heading to move the panel. You can close it and reopen it without losing your place.
 
 # Connect a model
 
 Open the **MODEL** card and choose Ollama or an OpenAI-format provider.
 
-For the local demonstration, start Ollama and pull `qwen3.5:9b`. Select that model and set reasoning effort to **none**.
+To use Ollama from GitHub Pages, allow `https://rx-m.github.io` in `OLLAMA_ORIGINS` and use Chrome or Firefox. Pull `qwen3.5:9b`, select it on the Model card, and set reasoning effort to **none**. For OpenAI, use a restricted workshop key with an enforced $5 monthly spend limit.
 
-Model calls require the development server (`npm run dev`). GitHub Pages serves the static app but cannot proxy model calls or public MCP servers.
 
 # Send a message
 

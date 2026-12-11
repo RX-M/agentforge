@@ -2,7 +2,10 @@
 
 A live walk-through of one session. The room sees Bob Smith’s pay, then an estimate of his Social Security at 67, using the in-page HR tools and Retirement Buddy.
 
-Run the app with `npm run dev` and open `http://localhost:3000/agentforge/`. The static site cannot reach Ollama or a public MCP server.
+Start with the [online workshop](https://rx-m.github.io/agentforge/) to explore
+the tutorial, architecture, and mock HR data. This full walkthrough uses
+a public MCP server. Follow the
+[local setup checklist](README.md#run-locally) and open the Local URL printed by Vite.
 
 ---
 
