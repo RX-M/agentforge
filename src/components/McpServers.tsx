@@ -3,7 +3,7 @@ import { mcpTransport, McpEndpoint } from "../services/mcp";
 
 const fieldStyle = {
   flex: 1,
-  minWidth: "8rem",
+  minWidth: 0,
   padding: "0.2rem 0.4rem",
 };
 
@@ -20,7 +20,7 @@ export function McpServers({
   servers: McpEndpoint[];
   included: Record<string, boolean>;
   onIncluded: (id: string, value: boolean) => void;
-  onAdd: (server: McpEndpoint) => void;
+  onAdd?: (server: McpEndpoint) => void;
   onRemove: (id: string) => void;
   onHelper: (id: string, value: string) => void;
 }) {
@@ -32,7 +32,7 @@ export function McpServers({
   function add() {
     const trimmedName = name.trim();
     const trimmedUrl = url.trim();
-    if (!trimmedName || !trimmedUrl) return;
+    if (!onAdd || !trimmedName || !trimmedUrl) return;
     onAdd({
       id: crypto.randomUUID(),
       name: trimmedName,
@@ -97,7 +97,7 @@ export function McpServers({
           </label>
         </div>
       ))}
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+      {onAdd ? <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
         <span className="pkd-text-mono" style={{ fontSize: "var(--pkd-text-xs)", letterSpacing: "0.06em", color: "var(--pkd-foreground-muted)" }}>
           ADD SERVER
         </span>
@@ -143,7 +143,11 @@ export function McpServers({
         <button type="button" onClick={add} className="pkd-button pkd-button-secondary text-xs" style={{ alignSelf: "flex-start" }}>
           ADD
         </button>
-      </div>
+      </div> : (
+        <p className="pkd-text-mono text-xs" style={{ color: "var(--pkd-foreground-muted)" }}>
+          To add a public MCP server, use the local workshop with <code>npm run dev</code>.
+        </p>
+      )}
     </div>
   );
 }

@@ -75,13 +75,13 @@ export default function App() {
   const [temperature, setTemperatureState] = useState(1.0);
   const [reasoningEffort, setReasoningEffortState] = useState<ReasoningEffort>('none');
   const [provider, setProvider] = useState<ModelProvider>('ollama');
-  const [ollamaModel, setOllamaModel] = useState(llmConfig.model);
+  const [ollamaModel, setOllamaModel] = useState<string>(llmConfig.model);
   const [ollamaBase, setOllamaBase] = useState(`${llmConfig.host}/v1`);
   const [openaiModel, setOpenaiModel] = useState('gpt-4o-mini');
   const [openaiBase, setOpenaiBase] = useState(openaiBaseUrl);
   const [apiKey, setApiKey] = useState('');
   const [memoryOn, setMemoryOn] = useState(true);
-  const [mode, setMode] = useState<PromptMode>('agentloop');
+  const [mode, setMode] = useState<PromptMode>('chatbot');
   const [groundingOn, setGroundingOn] = useState(false);
   const [toolsOn, setToolsOn] = useState(false);
   const [mcpOn, setMcpOn] = useState(false);
@@ -230,10 +230,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setConceptsOpen(true)}
-                className="pkd-button pkd-button-secondary text-xs"
+                className="workspace-show-concepts pkd-button pkd-button-secondary text-xs"
                 aria-expanded={false}
                 title="Show concepts"
-                style={{ writingMode: 'vertical-rl', height: '8rem', letterSpacing: '0.08em' }}
               >
                 <PanelLeftOpen className="inline h-3 w-3" style={{ marginBottom: '0.4rem' }} />
                 CONCEPTS
@@ -245,15 +244,24 @@ export default function App() {
               definition="Ever wonder what an AI agent does between your question and its answer? Welcome to Agentforge, a hands-on playground where you can explore what goes into every reply."
             >
               <p className="pkd-text-mono text-sm" style={{ color: 'var(--pkd-foreground-muted)' }}>
-                Open the tutorial, meet the sample HR team, and try changing a prompt. Connect Ollama or OpenAI
-                to send a message, then follow the session trace to see how memory, grounding, and tools shape
-                the answer.
+                Try a tool before connecting a model. Open <strong>Embedded Tool</strong>, enter
+                {' '}<strong>EMP002</strong>, and select <strong>Look Up Benefits</strong>.
+                Then open the tutorial to connect a model and follow your first reply in the session trace.
               </p>
+              <a
+                href="https://github.com/RX-M/agentforge"
+                target="_blank"
+                rel="noreferrer"
+                className="pkd-text-mono mt-3 inline-block text-sm underline"
+                style={{ color: 'var(--pkd-primary)' }}
+              >
+                Agentforge on GitHub
+              </a>
             </ConceptCard>
             <ConceptCard
               title="ARCHITECTURE"
               defaultOpen={false}
-              definition="The user sends a message and reads the answer. Memory sends the stored turns and keeps this one. Grounding is the document the harness inserts. The harness calls the model, an embedded tool in the page, and MCP in the page."
+              definition="The harness is the app code that coordinates the model, memory, and tools. It builds the model request from your message and the options you turn on, then shows the exchanges in the session trace."
             >
               <ArchitectureDiagram />
             </ConceptCard>
@@ -266,7 +274,7 @@ export default function App() {
             </ConceptCard>
             <ConceptCard
               title="MODEL"
-              definition="A model receives text and returns text. It does not remember the last call. Ollama and OpenAI both take a base URL. Ollama also takes a reasoning effort. None turns thinking off. OpenAI adds an optional API key."
+              definition="Choose Ollama for a model running on this computer or OpenAI for a hosted model. The app can include earlier messages in each request when Memory is on."
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <div role="radiogroup" aria-label="Model provider" style={{ display: 'flex', gap: '0.4rem' }}>
@@ -299,7 +307,7 @@ export default function App() {
                   })}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem' }}>
-                  <label className="flex items-center gap-1.5 pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
+                  <label className="flex max-w-full items-center gap-1.5 pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
                     MODEL
                     <input
                       type="text"
@@ -311,7 +319,7 @@ export default function App() {
                       className="pkd-input"
                       aria-label="Model"
                       spellCheck={false}
-                      style={{ width: '12rem', padding: '0.2rem 0.4rem' }}
+                      style={{ width: '12rem', minWidth: 0, padding: '0.2rem 0.4rem' }}
                     />
                   </label>
                   <label className="flex items-center gap-1.5 pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
@@ -333,7 +341,7 @@ export default function App() {
                     </span>
                   </label>
                   {provider === 'ollama' && (
-                    <div role="radiogroup" aria-label="Reasoning effort" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <div role="radiogroup" aria-label="Reasoning effort" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.4rem' }}>
                       <span className="pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)', letterSpacing: '0.06em' }}>REASONING</span>
                       {(['none', 'low', 'medium', 'high'] as const).map((level) => {
                         const selected = reasoningEffort === level;
@@ -378,7 +386,7 @@ export default function App() {
                       className="pkd-input"
                       aria-label="Base URL"
                       spellCheck={false}
-                      style={{ flex: 1, minWidth: '16rem', padding: '0.2rem 0.4rem' }}
+                      style={{ flex: 1, minWidth: 0, padding: '0.2rem 0.4rem' }}
                     />
                   </label>
                   {provider === 'openai' && (
@@ -392,14 +400,16 @@ export default function App() {
                         aria-label="API key"
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder={hosted ? 'Workshop API key' : 'optional'}
-                        style={{ flex: 1, minWidth: '16rem', padding: '0.2rem 0.4rem' }}
+                        placeholder={hosted ? 'Required' : 'If your provider requires one'}
+                        aria-required={hosted}
+                        style={{ flex: 1, minWidth: 0, padding: '0.2rem 0.4rem' }}
                       />
                     </label>
                   )}
                   {hosted && provider === 'openai' && (
                     <p className="pkd-text-mono text-xs" style={{ color: 'var(--pkd-foreground-muted)' }}>
-                      Use a dedicated, restricted workshop key with an enforced $5 spend limit.
+                      OpenAI requires an API key on this site. Use a dedicated, restricted workshop key
+                      with an enforced $5 monthly spend limit.
                       Your browser sends requests directly to OpenAI and keeps the key in memory until you reload.
                     </p>
                   )}
@@ -415,7 +425,7 @@ export default function App() {
 
             <ConceptCard
               title="MODE"
-              definition="The harness adds one prompt. None sends the message as typed. Chatbot adds the chatbot prompt. AgentLoop sends the agent prompt. A chat reply is the answer. A workflow runs the planner, then the worker on each task, then the summarizer."
+              definition="Start in Chatbot to see how the app builds a reply. Switch to Agent Loop to explore tools and multi-step work. Choose None to send only the message you typed."
             >
               <PromptModePicker mode={mode} onChange={setMode} />
               {mode === 'none' && (
@@ -521,26 +531,29 @@ export default function App() {
             <ConceptCard
               title="EMBEDDED TOOL"
               defaultOpen={false}
-              definition="An embedded tool is a function written in this app. The model never calls it. This JSON prompt is included in the message. The model asks, and the result is sent back as text."
+              definition="Benefits Lookup runs in the browser. Try it below with EMP002. In Agent Loop, the model can request the tool and the harness runs it and sends the result back."
               enabled={toolsOn}
               onToggle={setToolsOn}
               keepBody
             >
-              <EmbeddedToolDescription />
+              <ToolDispatcher embedded />
               <p className="pkd-text-mono" style={{ margin: '0 0 0.75rem', fontSize: 'var(--pkd-text-xs)', color: toolsOn && !agentLoop ? 'var(--pkd-warning)' : 'var(--pkd-foreground-muted)' }}>
                 {toolsOn && agentLoop
-                  ? 'This JSON is included in the message, and benefits_lookup is offered. The sandbox below runs it by hand and does not enter the chat.'
+                  ? 'The harness includes this description and offers benefits_lookup to the model.'
                   : toolsOn
-                  ? 'This JSON is included in the message. Choose AgentLoop to let the model request this tool. The sandbox still runs it by hand.'
-                  : 'Off for the model. This JSON is not sent. The sandbox below still runs the tool by hand and does not enter the chat.'}
+                  ? 'Choose Agent Loop to let the model request this tool.'
+                  : 'Turn on Embedded Tool to include its description in Chatbot or Agent Loop.'}
               </p>
-              <ToolDispatcher embedded />
+              <details>
+                <summary className="pkd-text-mono text-xs cursor-pointer">Edit tool description</summary>
+                <div className="mt-3"><EmbeddedToolDescription /></div>
+              </details>
             </ConceptCard>
 
             <ConceptCard
               title="MCP"
               defaultOpen={false}
-              definition="MCP is how an agent reaches tools on a server. Salary and retirement run in this page. A public server uses Streamable HTTP. Stdio needs a process, which the browser cannot start."
+              definition="Model Context Protocol (MCP) lets the harness connect to tool servers. The salary and retirement servers run in this page."
               enabled={mcpOn}
               onToggle={setMcpOn}
               keepBody
@@ -550,7 +563,7 @@ export default function App() {
                 servers={mcpServers}
                 included={mcpIncluded}
                 onIncluded={(id, value) => setMcpIncluded((current) => ({ ...current, [id]: value }))}
-                onAdd={(server) => {
+                onAdd={hosted ? undefined : (server) => {
                   setMcpServers((current) => [...current, server]);
                   setMcpIncluded((current) => ({ ...current, [server.id]: true }));
                 }}

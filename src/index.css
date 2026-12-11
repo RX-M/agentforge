@@ -56,6 +56,25 @@
     grid-template-columns: 2.75rem minmax(0, 1fr);
   }
 
+  .workspace-show-concepts {
+    writing-mode: vertical-rl;
+    height: 8rem;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 56rem) {
+    .workspace-columns,
+    .workspace-columns-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace-show-concepts {
+      writing-mode: horizontal-tb;
+      height: auto;
+      align-self: start;
+    }
+  }
+
   .tutorial-panel {
     position: fixed;
     z-index: var(--pkd-z-fixed);

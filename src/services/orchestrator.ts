@@ -183,7 +183,7 @@ export type ModelProvider = "ollama" | "openai";
 
 
 let runtimeProvider: ModelProvider = "ollama";
-let runtimeOllamaModel = llmConfig.model;
+let runtimeOllamaModel: string = llmConfig.model;
 let runtimeOllamaBase = `${llmConfig.host}/v1`;
 let runtimeOpenaiModel = "gpt-4o-mini";
 let runtimeOpenaiBase = openaiBaseUrl;

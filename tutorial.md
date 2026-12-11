@@ -1,25 +1,44 @@
 # Welcome to Agentforge
 
-This tutorial shows how the harness sends messages to a model and how it can add memory, grounding, and tools.
+## Before you start
 
-Start with the [online workshop](https://rx-m.github.io/agentforge/) to explore the concepts, sample HR data, and prompt editors. Use the local workshop started with `npm run dev` for exercises that connect to public MCP servers.
+You should have tried a chatbot such as ChatGPT and seen how changing a prompt
+can change the answer. If you're new to this, start with
+[OpenAI's beginner guide to prompting ChatGPT](https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt).
 
-The **Concepts** cards on the left control the system. The **Session** on the right shows what happened. Drag the tutorial heading to move the panel. You can close it and reopen it without losing your place.
+Try asking a chatbot “Explain paid time off.” Then ask again for a three-bullet
+explanation for a new employee. Compare how the audience and format change
+the reply.
+
+## Find your way around
+
+The **harness** is the app code that coordinates the model, memory, and tools. The **Concepts** cards control what it does. **Session** shows what happened.
+
+On a narrow screen, Session appears below Concepts. Drag the tutorial heading to move it, or close the panel to work and reopen it to resume.
+
+# Try a tool without a model
+
+1. Open **Embedded Tool**.
+2. Enter **EMP002** and select **Look Up Benefits**.
+3. Open **Data → Benefits** to see where those results came from.
+
+The app just ran a tool by hand. Later, in **Agent Loop**, the model can request the same tool and the harness can run it on the model's behalf.
 
 # Connect a model
 
-Open the **MODEL** card and choose Ollama or an OpenAI-format provider.
+Open **Model** and choose Ollama or OpenAI. The [model setup guide](https://github.com/RX-M/agentforge#connect-a-model-online) has the full instructions.
 
-To use Ollama from GitHub Pages, allow `https://rx-m.github.io` in `OLLAMA_ORIGINS` and use Chrome or Firefox. Pull `qwen3.5:9b`, select it on the Model card, and set reasoning effort to **none**. For OpenAI, use a restricted workshop key with an enforced $5 monthly spend limit.
+- **Ollama:** Allow `https://rx-m.github.io` in `OLLAMA_ORIGINS` and use Chrome or Firefox for the online workshop. Pull `qwen3.5:9b`, select it on the Model card, and set reasoning effort to **None**.
+- **OpenAI:** Enter a restricted workshop API key with an enforced $5 monthly spend limit.
 
 
 # Send a message
 
-In the **MODE** card, choose **NONE**. This sends your message as typed, without adding a prompt.
+Start in **Chatbot**. Ask: “What kinds of HR questions can you help me with?”
 
-Type a question in the session composer and press **SEND**. Select an arrow in the trace to inspect the request or reply.
+In **Session**, select **Harness → Model** to see what the app sent and **Model → Harness** to read the reply.
 
-Try changing the mode to **CHATBOT** and sending another question. Compare the model request with the first one.
+Switch **Mode** to **None** and send the same question again. Compare the requests to see what the chatbot prompt added.
 
 # Try memory
 
@@ -39,9 +58,9 @@ Turn grounding off and compare the next request.
 
 # Explore tools
 
-Choose **AGENT LOOP** and turn on **EMBEDDED TOOL** or **MCP**. The embedded `benefits_lookup` tool runs in the page; the salary and retirement MCP servers also run in the page.
+Choose **Agent Loop** and turn on **Embedded Tool**. Ask: “Use Benefits Lookup to show the benefits for EMP002.” Inspect the trace for the tool request and result. The model requests the tool, and the harness runs it and returns the result.
 
-Ask a question that needs one of the selected tools. The model can ask for a tool; the harness runs it and returns the result. Inspect the trace to see the tool request and result.
+The built-in salary and retirement servers also run in the browser. To add a public MCP server, use the local workshop with `npm run dev`.
 
 The model may choose a direct answer instead of a workflow. If it does, try a more specific question.
 

@@ -4,10 +4,10 @@
 
 **[Open Agentforge online](https://rx-m.github.io/agentforge/)**
 
-Agentforge is a hands-on playground for learning how AI agents work. Start in
-your browser with the **Tutorial**, then explore the architecture, sample HR
-data, prompt editors, and in-page salary and retirement tools. The online
-workshop requires only a browser, and your session stays in the page.
+Agentforge is a hands-on playground for learning how AI agents work. Start
+with **Embedded Tool → Look Up Benefits** and try employee **EMP002**. You can
+do that without a model. Then open **Tutorial** to connect a model and inspect
+your first Chatbot exchange in the session trace.
 
 Connect a model from the online workshop using [Ollama on your computer](#ollama-in-the-online-workshop)
 or [your own OpenAI API key](#openai-in-the-online-workshop). Use the

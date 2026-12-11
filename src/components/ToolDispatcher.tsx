@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { benefitsLookupTool } from "../services/tools";
 
 export function ToolDispatcher({ embedded = false }: { embedded?: boolean }) {
+  const employeeIdField = useId();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -52,12 +53,13 @@ export function ToolDispatcher({ embedded = false }: { embedded?: boolean }) {
           ▶ BENEFITS LOOKUP
         </div>
         <div className="pkd-text-mono" style={{ fontSize: 'var(--pkd-text-xs)', color: T }}>
-          Enter an employee ID to retrieve benefits data. Try: EMP001 – EMP004
+          Try EMP002 to see benefits for Bob Smith. This lookup works without a model.
         </div>
-        <label className="pkd-text-mono" style={{ fontSize: 'var(--pkd-text-xs)', color: T }}>
+        <label htmlFor={employeeIdField} className="pkd-text-mono" style={{ fontSize: 'var(--pkd-text-xs)', color: T }}>
           EMPLOYEE ID
         </label>
         <input
+          id={employeeIdField}
           type="text"
           value={employeeId}
           onChange={(e) => setEmployeeId(e.target.value)}
