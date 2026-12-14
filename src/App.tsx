@@ -255,20 +255,6 @@ export default function App() {
               </div>
             </ConceptCard>
             <ConceptCard
-              title="ARCHITECTURE"
-              defaultOpen={false}
-              definition="The harness is the app code that coordinates the model, memory, and tools. It builds the model request from your message and the options you turn on, then shows the exchanges in the session trace."
-            >
-              <ArchitectureDiagram />
-            </ConceptCard>
-            <ConceptCard
-              title="DATA"
-              defaultOpen={false}
-              definition="These are the records the tools read. The field names are the names in the tool result."
-            >
-              <DataTables />
-            </ConceptCard>
-            <ConceptCard
               title="MODEL"
               definition="Choose Ollama for a model running on this computer or OpenAI for a hosted model. The app can include earlier messages in each request when Memory is on."
             >
@@ -417,6 +403,20 @@ export default function App() {
                   )}
                 </div>
               </div>
+            </ConceptCard>
+            <ConceptCard
+              title="ARCHITECTURE"
+              defaultOpen={false}
+              definition="The harness is the app code that coordinates the model, memory, and tools. It builds the model request from your message and the options you turn on, then shows the exchanges in the session trace."
+            >
+              <ArchitectureDiagram />
+            </ConceptCard>
+            <ConceptCard
+              title="DATA"
+              defaultOpen={false}
+              definition="These are the records the tools read. The field names are the names in the tool result."
+            >
+              <DataTables />
             </ConceptCard>
 
             <ConceptCard
