@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { createRetirementServer, createSalaryServer } from "./hrServers";
 import { Tool, ToolInputSchema } from "./tools";
+import { isMcpAuthHeader } from "./mcpAuth";
 
 /** A public server. The browser POSTs JSON-RPC to that URL. */
 export const MCP_HTTP = "Streamable HTTP";
@@ -27,6 +28,8 @@ export type McpEndpoint = {
   /** A same-origin path, or an https URL for a public server. */
   url: string;
   token: string;
+  /** Defaults to Authorization; the token is sent as a Bearer credential. */
+  authHeader?: string;
   /** Local note for this server. It is not part of the server's own catalog. */
   helper: string;
 };
@@ -90,7 +93,12 @@ function prettyBody(body: string): string {
 function endpointOf(server: McpEndpoint): { url: URL; headers: Record<string, string> } {
   const headers: Record<string, string> = {};
   const token = server.token.trim();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const authHeader = server.authHeader?.trim() || "Authorization";
+  if (!isMcpAuthHeader(authHeader)) throw new Error("Invalid MCP authentication header.");
+  if (token) {
+    headers[authHeader] = `Bearer ${token}`;
+    headers["X-Mcp-Auth-Header"] = authHeader;
+  }
   if (server.url.startsWith("/")) return { url: new URL(server.url, window.location.origin), headers };
   headers["X-Mcp-Url"] = server.url.trim();
   return { url: new URL("/mcp/remote", window.location.origin), headers };

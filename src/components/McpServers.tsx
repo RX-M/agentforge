@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isMcpAuthHeader } from "../services/mcpAuth";
 import { mcpTransport, McpEndpoint } from "../services/mcp";
 
 const fieldStyle = {
@@ -27,22 +28,25 @@ export function McpServers({
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [token, setToken] = useState("");
+  const [authHeader, setAuthHeader] = useState("Authorization");
   const builtin = new Set(["salary", "retirement"]);
 
   function add() {
     const trimmedName = name.trim();
     const trimmedUrl = url.trim();
-    if (!onAdd || !trimmedName || !trimmedUrl) return;
+    if (!onAdd || !trimmedName || !trimmedUrl || !isMcpAuthHeader(authHeader.trim() || "Authorization")) return;
     onAdd({
       id: crypto.randomUUID(),
       name: trimmedName,
       url: trimmedUrl,
       token,
+      authHeader: authHeader.trim() || "Authorization",
       helper: "",
     });
     setName("");
     setUrl("");
     setToken("");
+    setAuthHeader("Authorization");
   }
 
   return (
@@ -127,6 +131,23 @@ export function McpServers({
           />
         </label>
         <label className="flex items-center gap-1.5 pkd-text-mono text-xs" style={{ color: "var(--pkd-foreground-muted)" }}>
+          AUTHENTICATION HEADER
+          <input
+            type="text"
+            value={authHeader}
+            onChange={(event) => setAuthHeader(event.target.value)}
+            className="pkd-input"
+            aria-label="MCP authentication header"
+            aria-invalid={!isMcpAuthHeader(authHeader.trim() || "Authorization")}
+            spellCheck={false}
+            placeholder="Authorization"
+            style={fieldStyle}
+          />
+        </label>
+        {!isMcpAuthHeader(authHeader.trim() || "Authorization") && (
+          <p role="alert" className="text-xs">Enter a valid authentication header name; routing and transport headers are reserved.</p>
+        )}
+        <label className="flex items-center gap-1.5 pkd-text-mono text-xs" style={{ color: "var(--pkd-foreground-muted)" }}>
           TOKEN
           <input
             type="password"
@@ -136,7 +157,7 @@ export function McpServers({
             aria-label="MCP token"
             autoComplete="off"
             spellCheck={false}
-            placeholder="optional"
+            placeholder="optional; sent as Bearer token"
             style={fieldStyle}
           />
         </label>

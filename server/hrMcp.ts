@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Connect } from "vite";
+import { isMcpAuthHeader } from "../src/services/mcpAuth";
 
 function readBody(req: IncomingMessage): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -41,13 +42,21 @@ async function proxyRemote(req: IncomingMessage, res: ServerResponse) {
     res.end("POST, GET, or DELETE");
     return;
   }
+  const authHeader = header(req, "x-mcp-auth-header").trim() || "Authorization";
+  if (!isMcpAuthHeader(authHeader)) {
+    res.statusCode = 400;
+    res.end("Invalid MCP authentication header.");
+    return;
+  }
   try {
     const body = req.method === "GET" || req.method === "DELETE" ? undefined : await readBody(req);
     const headers: Record<string, string> = {};
-    for (const name of ["accept", "content-type", "mcp-session-id", "mcp-protocol-version", "last-event-id", "authorization"]) {
+    for (const name of ["accept", "content-type", "mcp-session-id", "mcp-protocol-version", "last-event-id"]) {
       const value = header(req, name);
       if (value) headers[name] = value;
     }
+    const credential = header(req, authHeader.toLowerCase());
+    if (credential) headers[authHeader] = credential;
     const upstream = await fetch(target, { method: req.method, headers, body });
     const text = await upstream.text();
     res.statusCode = upstream.status;

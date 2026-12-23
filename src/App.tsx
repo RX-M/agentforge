@@ -114,7 +114,7 @@ export default function App() {
 
   const mcpKey = mcpServers
     .filter((server) => mcpIncluded[server.id])
-    .map((server) => `${server.id}\n${server.name}\n${server.url}\n${server.token}`)
+    .map((server) => `${server.id}\n${server.name}\n${server.url}\n${server.authHeader || "Authorization"}\n${server.token}`)
     .join("\n---\n");
 
   useEffect(() => {
